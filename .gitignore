@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.db
+*.db-*
+*.sqlite*
+raspberry/resultados/
+raspberry/pruebas/resultados_pruebas.json
+*.blend[0-9]*
+maqueta/vista_interactiva.json
+maqueta/cache_ocean/
+maqueta/salida/
+.DS_Store
+Thumbs.db

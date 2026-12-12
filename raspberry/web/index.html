@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EcoAcuario</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e7efed;color:#183b3b;font:16px Arial,sans-serif}
+main{max-width:460px;min-height:100vh;background:#f7faf9;margin:auto;padding-bottom:86px}
+header{position:relative;background:#123f40;color:#fff;padding:20px 24px 17px}header small{color:#b9d6ce;font-size:12px;letter-spacing:1px}
+.enlinea{display:inline-block;margin-top:10px;font-size:12px;background:#1d5455;color:#d8efe7;border-radius:20px;padding:5px 10px;white-space:nowrap}
+.enlinea::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#5fd39a;margin-right:6px;vertical-align:0}
+.enlinea.off{color:#ffd9cf}.enlinea.off::before{background:#ff8a70}
+h1{font-size:26px;margin:5px 0}h2{font-size:21px;margin:6px 0 16px}h3{font-size:16px;margin:0 0 10px}
+.sub{font-size:13px;color:#c7e3dc}.estado-con{background:#e0efea;border-bottom:1px solid #c3d9d1;font-size:12px;padding:9px 24px;color:#345c50}
+.estado-con.off{background:#fde8e1;color:#8a2c14}section{padding:22px 24px;display:none}section.activa{display:block}
+.card{background:#fff;border:1px solid #d9e5df;border-radius:14px;margin:12px 0;padding:18px;box-shadow:0 2px 3px #132b2210}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.num{font-size:30px;font-weight:700;margin-top:4px}
+.unit{font-size:16px;font-weight:400}.tag{font-size:12px;border-radius:20px;padding:6px 10px;background:#e4f3eb;color:#205a43;white-space:nowrap}
+.tag.on{background:#d9f2e3;color:#14633b;font-weight:bold}.tag.off{background:#fde2dc;color:#a3301a;font-weight:bold}
+.salidas{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:#47655e}.salidas>span{display:inline-flex;align-items:center;gap:6px}
+.salidas .tag{padding:3px 9px}
+.tag.warn{background:#fff1d7;color:#825007}.muted{color:#637a75;font-size:12px;line-height:1.5;margin-top:8px}
+.note{font-size:13px;line-height:1.5;color:#47655e}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:13px;color:#46665e;margin-bottom:6px}
+input,select{width:100%;min-width:0;padding:11px;border:1px solid #b6cbc2;background:#fff;border-radius:8px;color:#183b3b;font:16px Arial}
+button{border:0;border-radius:8px;background:#1e6f61;color:#fff;font-size:14px;font-weight:bold;padding:13px 17px;cursor:pointer}
+button.sec{background:#edf2f0;color:#284b44}button:disabled{background:#dbe3df;color:#6c7d77;cursor:not-allowed}
+.full{width:100%;margin-top:16px}.message{min-height:20px;font-size:13px;margin:10px 0;line-height:1.4;color:#9b3b22}.message.ok{color:#1e6f61}
+.message:empty{min-height:0;margin:0}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #176a5b;outline-offset:3px}
+.alert{border-left:4px solid #bd8329}.line{border-top:1px solid #e0e9e5;margin:14px 0}
+nav{position:fixed;bottom:0;width:100%;max-width:460px;display:flex;background:#fff;border-top:1px solid #d6e1dd;padding:10px 3px}
+nav button{flex:1;min-height:44px;background:#fff;color:#4a635b;padding:12px 2px;font-size:12px}nav button.sel{background:#e4f2eb;color:#155748}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 6px;border-bottom:1px solid #e2ebe6}
+th{color:#627b71;font-weight:400}.chart{width:100%;height:130px;margin:14px 0}
+
+.estado-cabecera{align-items:center;gap:10px;margin-bottom:12px}
+.estado-cabecera h2{margin:0;line-height:1.15}
+.estado-cabecera .note{margin:5px 0 0}
+#medir{flex:none;min-height:44px;padding:10px 14px}
+#resumen{margin:0 0 10px}
+#resumen:empty{margin:0}
+.lecturas{background:#fff;border:1px solid #d9e5df;border-radius:12px}
+.lectura{padding:11px 14px}
+.lectura+.lectura{border-top:1px solid #e6eee9}
+.lectura h3{margin:0;line-height:1.2}
+.lectura .num{margin:0;white-space:nowrap;font-size:27px;line-height:1.1;font-variant-numeric:tabular-nums}
+.lectura .unit{font-size:14px}
+.lectura-llenado{display:block;margin-top:4px;text-align:right;color:#155748;font-size:12px;font-weight:bold}
+.lectura-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px;margin-top:4px;color:#47655e;font-size:12px;line-height:1.45}
+.lectura-meta .tag{padding:3px 7px;font-size:11px}
+.lectura-ref,.espera-lecturas{margin:5px 0 0;color:#47655e;font-size:12px;line-height:1.45}
+.espera-lecturas{padding:12px 14px;margin:0}
+.analisis{margin:14px 0 0;padding:14px;box-shadow:none}
+.analisis h3{margin-bottom:5px}
+.analisis .note{margin:6px 0}
+.analisis details{margin-top:10px;border-top:1px solid #e0e9e5}
+.analisis summary{min-height:44px;padding:12px 2px 8px;color:#145f53;font-size:14px;font-weight:bold;cursor:pointer}
+.analisis details[open] summary{margin-bottom:5px}
+.campos-kit{min-width:0;border:0;margin:0;padding:0}
+.campos-kit legend{color:#47655e;font-size:13px;margin-bottom:10px;padding:0}
+.analisis .fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.campo-termometro{margin-top:12px}
+.analisis table td:not(:first-child),.analisis table th:not(:first-child){text-align:right}
+.analisis table th{font-size:12px}
+.analisis .fuera-limite{color:#825007;font-weight:bold}
+@media (max-width:360px){
+  section{padding:20px 14px}
+  .estado-cabecera h2{font-size:19px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><small>MONITOREO Y CONTROL</small><h1>EcoAcuario</h1>
+<div class="sub">Acuario con cultivo de lechugas · Raspberry Pi 4</div>
+<span id="enlinea" class="enlinea off" role="status">Conectando…</span></header>
+<div id="conexion" class="estado-con off" hidden></div>
+
+<section data-vista="estado" aria-labelledby="tituloLecturas">
+<div class="row estado-cabecera">
+  <div><h2 id="tituloLecturas">Lecturas de sensores</h2><p id="ritmoLecturas" class="note" hidden></p></div>
+  <button id="medir" type="button">Medir ahora</button>
+</div>
+<div class="salidas" id="resumen"></div>
+<p id="msgEstado" class="message" role="status"></p>
+<div class="lecturas" id="tarjetas"><p class="espera-lecturas" id="esperaLecturas">Cargando lecturas…</p></div>
+<p class="note" id="ritmoCaudal" hidden>Con la bomba encendida, se revisa el caudal cada minuto.</p>
+
+<div class="card analisis">
+  <h3>Análisis manual del agua</h3>
+  <p id="kitIntro" class="note">Mida amonio, nitrito y nitrato con el kit de reactivos y guarde aquí los resultados.</p>
+  <div id="resumenKit"></div>
+  <details id="detalleKit">
+    <summary>Ingresar resultados</summary>
+    <form id="formKit">
+      <fieldset class="campos-kit">
+        <legend>Resultados del kit en mg/L</legend>
+        <div class="fields">
+          <div><label for="kit_amonio">Amonio total</label><input id="kit_amonio" type="number" inputmode="decimal" step="0.01" min="0" required></div>
+          <div><label for="kit_nitrito">Nitrito</label><input id="kit_nitrito" type="number" inputmode="decimal" step="0.01" min="0" required></div>
+          <div><label for="kit_nitrato">Nitrato</label><input id="kit_nitrato" type="number" inputmode="decimal" step="0.1" min="0" required></div>
+        </div>
+      </fieldset>
+      <div class="campo-termometro">
+        <label for="kit_temp">Temperatura de la muestra (°C)</label>
+        <input id="kit_temp" type="number" inputmode="decimal" step="0.1" aria-describedby="ayudaTempKit">
+        <p id="ayudaTempKit" class="note">Opcional. Mídala con un termómetro. Con esta temperatura y el último pH, la aplicación estima el amoníaco libre de la muestra.</p>
+      </div>
+      <button id="guardarKit" class="full" type="submit">Guardar resultados</button>
+      <p id="msgKit" class="message" role="status"></p>
+    </form>
+  </details>
+</div>
+</section>
+
+<section data-vista="historial">
+<h2>Historial de lecturas</h2>
+<div class="fields">
+<div><label for="variable">Variable</label><select id="variable">
+<option value="temperatura">Temperatura (°C)</option><option value="ph">pH</option><option value="nivel">Nivel (cm)</option>
+<option value="caudal">Caudal (L/min)</option><option value="luz">Luz (%)</option><option value="amonio">Amonio (mg/L)</option>
+<option value="nitrito">Nitrito (mg/L)</option><option value="nitrato">Nitrato (mg/L)</option><option value="amoniaco_libre">Amoníaco libre (mg/L)</option></select></div>
+<div><label for="horas">Período</label><select id="horas">
+<option value="6">Últimas 6 h</option><option value="24" selected>Últimas 24 h</option><option value="168">Últimos 7 días</option><option value="744">Últimos 31 días</option></select></div>
+</div>
+<div class="card"><div class="row"><h3 id="tituloGrafico">Temperatura</h3><span class="tag" id="cuenta"></span></div>
+<svg class="chart" id="grafico" viewBox="0 0 320 130" role="img" aria-label="Tendencia de la variable"></svg>
+<table><thead><tr><th>Fecha</th><th>Valor</th><th>Estado</th></tr></thead><tbody id="filas"></tbody></table></div>
+<div class="card"><h3>Eventos de alerta y control</h3><div id="eventos"></div></div>
+</section>
+
+<section data-vista="limites">
+<h2>Límites</h2>
+<p class="note">Si una lectura queda fuera de estos valores, la aplicación muestra una alerta. Al guardar, el sistema revisa que los valores sean coherentes; si no lo son, conserva los anteriores.</p>
+<form id="formLimites">
+<div class="card"><h3>pH</h3><div class="fields">
+<div><label for="ph_min">Mínimo</label><input id="ph_min" type="number" step="0.1" required></div>
+<div><label for="ph_max">Máximo</label><input id="ph_max" type="number" step="0.1" required></div></div></div>
+<div class="card"><h3>Temperatura · °C</h3><div class="fields">
+<div><label for="temp_min">Mínimo</label><input id="temp_min" type="number" step="0.1" required></div>
+<div><label for="temp_max">Máximo</label><input id="temp_max" type="number" step="0.1" required></div></div>
+<div class="line"></div><h3>Calefactor en modo automático</h3><div class="fields">
+<div><label for="calefactor_on">Se enciende a</label><input id="calefactor_on" type="number" step="0.1" required></div>
+<div><label for="calefactor_off">Se apaga a</label><input id="calefactor_off" type="number" step="0.1" required></div></div></div>
+<div class="card"><h3>Nivel · cm</h3><div class="fields">
+<div><label for="nivel_min">Mínimo</label><input id="nivel_min" type="number" step="0.1" required></div>
+<div><label for="nivel_max">Máximo</label><input id="nivel_max" type="number" step="0.1" required></div>
+<div><label for="altura_sensor">Altura del sensor al fondo (H)</label><input id="altura_sensor" type="number" step="0.1" required></div>
+<div><label for="altura_lleno">Altura al 100 % (opcional)</label><input id="altura_lleno" type="number" step="0.1" min="0.1" max="100" inputmode="decimal" aria-describedby="ayudaLlenado"></div></div>
+<p id="ayudaLlenado" class="note">Mida desde el fondo hasta la marca de llenado del recipiente para ver el porcentaje de llenado en Estado.</p>
+</div>
+<div class="card"><h3>Circulación · L/min</h3><div class="fields">
+<div><label for="caudal_min">Caudal mínimo con la bomba encendida</label><input id="caudal_min" type="number" step="0.1" required></div></div></div>
+<button class="full" type="submit">Guardar límites</button>
+<p id="msgLimites" class="message" role="status"></p>
+</form>
+</section>
+
+<section data-vista="alertas">
+<h2>Alertas activas</h2>
+<div id="activas"></div>
+<h3>Alertas resueltas</h3>
+<div id="resueltas"></div>
+</section>
+
+<section data-vista="control">
+<h2>Control de la bomba y el calefactor</h2>
+<div class="card"><div class="row"><h3>Bomba de recirculación</h3><span class="tag" id="estadoBomba"></span></div>
+<p class="note" id="motivoBomba"></p>
+<div class="row"><button id="bombaOn">Encender</button><button id="bombaOff" class="sec">Apagar</button></div></div>
+<div class="card"><div class="row"><h3>Calefactor</h3><span class="tag" id="estadoCal"></span></div>
+<label for="modo">Modo del calefactor</label><select id="modo"><option value="automatico">Automático</option><option value="manual">Manual</option></select>
+<p class="note" id="motivoCal"></p>
+<div class="row"><button id="calOn">Encender</button><button id="calOff" class="sec">Apagar</button></div></div>
+<p id="msgControl" class="message" role="status"></p>
+</section>
+
+<nav aria-label="Navegación principal">
+  <button data-v="estado">Estado</button>
+  <button data-v="historial">Historial</button>
+  <button data-v="limites">Límites</button>
+  <button data-v="alertas" id="navAlertas">Alertas</button>
+  <button data-v="control">Control</button>
+</nav>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const NOMBRE = {ph: 'pH', temperatura: 'Temperatura', nivel: 'Nivel del agua', caudal: 'Caudal de la bomba', luz: 'Luz relativa',
+                amonio: 'Amonio', nitrito: 'Nitrito', nitrato: 'Nitrato', amoniaco_libre: 'Amoníaco libre'};
+const UNIDAD = {ph: '', temperatura: ' °C', nivel: ' cm', caudal: ' L/min', luz: ' %',
+                amonio: ' mg/L', nitrito: ' mg/L', nitrato: ' mg/L', amoniaco_libre: ' mg/L'};
+const DECIMALES = {amonio: 2, nitrito: 2, amoniaco_libre: 3};
+const KIT = ['amonio', 'nitrito', 'nitrato'];
+const LIMITE = {ph: ['ph_min', 'ph_max'], temperatura: ['temp_min', 'temp_max'], nivel: ['nivel_min', 'nivel_max']};
+const CAMPOS = ['ph_min', 'ph_max', 'temp_min', 'temp_max', 'calefactor_on', 'calefactor_off', 'nivel_min', 'nivel_max',
+                'altura_sensor', 'altura_lleno', 'caudal_min'];
+let ultimo = null, ms = 0, editando = false, consultaHistorial = 0, avisoControl = 0;
+let consultandoEstado = false;
+
+const num = (v, d = 1) => Number(v).toLocaleString('es-CL', {minimumFractionDigits: d, maximumFractionDigits: d});
+const hora = iso => new Date(iso).toLocaleTimeString('es-CL', {hour12: false});
+const fecha = iso => new Date(iso).toLocaleString('es-CL', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false});
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+async function api(ruta, metodo = 'GET', datos) {
+  const t0 = performance.now();
+  try {
+    const r = await fetch(ruta, {method: metodo, headers: datos ? {'Content-Type': 'application/json'} : {},
+                                 body: datos ? JSON.stringify(datos) : undefined});
+    const j = await r.json();
+    ms = performance.now() - t0;
+    conexion(true);
+    return j;
+  } catch (e) { conexion(false); throw e; }
+}
+
+function conexion(ok) {
+  const chip = $('enlinea'), c = $('conexion');
+  chip.className = 'enlinea' + (ok ? '' : ' off');
+  chip.textContent = ok ? `${ultimo && ultimo.simulado ? 'Simulado' : 'En línea'} · responde en ${Math.round(ms)} ms` : 'Sin conexión';
+  c.hidden = ok;
+  c.textContent = ok ? '' : 'Sin conexión con la Raspberry Pi' + (ultimo ? ` · último dato recibido a las ${hora(ultimo.servidor)}` : '');
+  const espera = $('esperaLecturas');
+  if (espera) espera.textContent = ok ? 'Cargando lecturas…' : 'Abra la dirección que muestra EcoAcuario en la Raspberry Pi para ver las lecturas.';
+}
+
+function filaLectura({nombre, valor, unidad, tag, aviso, detalle, referencia, llenado}) {
+  return `<div class="lectura">
+    <div class="row"><h3>${esc(nombre)}</h3>
+      <div>
+        <div class="num">${esc(valor)}<span class="unit">${esc(unidad)}</span></div>
+        ${llenado ? `<span class="lectura-llenado">${esc(llenado)}</span>` : ''}
+      </div>
+    </div>
+    <div class="lectura-meta">
+      ${tag ? `<span class="tag${aviso ? ' warn' : ''}">${esc(tag)}</span>` : ''}
+      <span>${esc(detalle)}</span>
+    </div>
+    ${referencia ? `<p class="lectura-ref">${esc(referencia)}</p>` : ''}
+  </div>`;
+}
+
+function pintarEstado(e) {
+  ultimo = e;
+  const c = e.configuracion, s = e.salidas;
+  const agregados = e.sensores_agregados || [];
+  const segundos = e.periodo_s;
+  // La hora del ciclo de lectura se muestra una sola vez, arriba.
+  const comun = ['ph', 'temperatura', 'nivel'].map(v => e.lecturas[v]?.instante).filter(Boolean)
+    .sort((x, y) => new Date(y) - new Date(x))[0] || null;
+  const ciclo = Number.isFinite(segundos) && segundos > 0
+    ? (segundos % 60 === 0 ? `${segundos / 60} min` : `${segundos} s`) : '';
+  $('ritmoLecturas').hidden = !comun && !ciclo;
+  $('ritmoLecturas').textContent = [comun ? `Última lectura ${hora(comun)}` : '', ciclo ? `automática cada ${ciclo}` : '']
+    .filter(Boolean).join(' · ').replace(/^a/, 'A');
+  $('ritmoCaudal').hidden = !agregados.includes('caudal');
+  $('tarjetas').innerHTML = ['ph', 'temperatura', 'nivel'].map(v => {
+    const l = e.lecturas[v], [a, b] = LIMITE[v].map(k => c[k]);
+    const nombre = v === 'temperatura' && l?.medio === 'aire' ? 'Temperatura ambiente' : NOMBRE[v];
+    let tag = 'Sin datos', aviso = true, valor = '—', detalle = 'Aún no hay lecturas';
+    if (l && !l.vigente) { tag = 'Sin dato vigente'; detalle = `${l.motivo || 'Dato vencido'} · ${hora(l.instante)}`; }
+    else if (l) {
+      valor = num(l.valor);
+      tag = l.valor < a ? 'Bajo el mínimo' : l.valor > b ? 'Sobre el máximo' : 'Normal';
+      aviso = tag !== 'Normal';
+      detalle = `Límites ${num(a)}–${num(b)}${UNIDAD[v]}`;
+    }
+    const referencia = v === 'nivel' && l?.vigente && Number.isFinite(l.distancia_cm)
+      ? `Del sensor al agua (d) ${num(l.distancia_cm)} cm · al fondo (H) ${num(l.altura_ref_cm)} cm`
+      : '';
+    const llenado = v === 'nivel' && l?.vigente && Number.isFinite(l.llenado_pct)
+      ? `${num(l.llenado_pct, 0)} % de llenado`
+      : '';
+    return filaLectura({nombre, valor, unidad: l?.vigente ? UNIDAD[v] : '', tag, aviso, detalle, referencia, llenado});
+  }).join('') + agregados.map(v => lecturaAgregada(v, e)).join('');
+  pintarAnalisis(e);
+  const salidaTermica = e.lecturas.temperatura?.medio === 'aire' ? 'LED del calefactor' : 'Calefactor';
+  const marca = (on, texto) => `<span class="tag ${on ? 'on' : 'off'}">${texto}</span>`;
+  $('resumen').innerHTML = `<span>Bomba ${marca(s.bomba, s.bomba ? 'Encendida' : 'Apagada')}</span>`
+    + `<span>${salidaTermica} ${marca(s.calefactor, s.calefactor ? 'Encendido' : 'Apagado')}</span>`
+    + (e.falla_registro ? `<span class="message">No se pudo guardar el registro (${hora(e.falla_registro.instante)}): ${esc(e.falla_registro.motivo)}</span>` : '');
+  $('estadoBomba').textContent = s.bomba ? 'Encendida' : 'Apagada';
+  $('estadoBomba').className = 'tag ' + (s.bomba ? 'on' : 'off');
+  $('motivoBomba').textContent = s.bloqueo_bomba ? `Bloqueada: ${s.bloqueo_bomba}. Cuando se resuelva, pulse Encender de nuevo.`
+    : sinCirculacion(e) ? 'Se apagó porque el agua no circulaba. Revise la bomba y pulse Encender de nuevo.'
+    : 'Lleva el agua del acuario al cultivo de lechugas.';
+  $('bombaOn').disabled = !!s.bloqueo_bomba;
+  $('estadoCal').textContent = s.calefactor ? 'Encendido' : 'Apagado';
+  $('estadoCal').className = 'tag ' + (s.calefactor ? 'on' : 'off');
+  $('modo').value = s.automatico ? 'automatico' : 'manual';
+  $('motivoCal').textContent = s.bloqueo_calefactor ? `Bloqueado: ${s.bloqueo_calefactor}. Se mantiene apagado por seguridad.`
+    : s.automatico ? `Se enciende solo a ${num(c.calefactor_on)} °C o menos y se apaga a ${num(c.calefactor_off)} °C o más. Para usar los botones, elija Manual.`
+    : 'Se enciende y se apaga con los botones.';
+  $('calOn').disabled = !!s.bloqueo_calefactor || s.automatico;
+  $('calOff').disabled = s.automatico;            // en automático, los botones se habilitan al elegir Manual
+  $('navAlertas').textContent = e.alertas.length ? `Alertas (${e.alertas.length})` : 'Alertas';
+  if (!editando) CAMPOS.forEach(k => $(k).value = c[k] ?? '');
+  conexion(true);
+}
+
+const sinCirculacion = e => e.alertas.some(a => a.clave === 'caudal: sin circulación');
+
+function lecturaAgregada(v, e) {
+  const l = e.lecturas[v], c = e.configuracion;
+  let tag = 'Sin datos', aviso = true, valor = '—', detalle = 'Aún no hay lecturas';
+  if (l && !l.vigente) { tag = 'Sin dato vigente'; detalle = `${l.motivo || 'Dato vencido'} · ${hora(l.instante)}`; }
+  else if (l && v === 'luz') { valor = num(l.valor, 0); tag = ''; detalle = 'Luz en el cultivo'; }
+  else if (l) {
+    valor = num(l.valor);
+    // Recién encendida la bomba, el caudal aún muestra la lectura anterior hasta la próxima revisión.
+    tag = sinCirculacion(e) ? 'Sin circulación' : !e.salidas.bomba ? 'Bomba apagada'
+      : l.valor >= c.caudal_min ? 'Circulando' : 'Verificando';
+    aviso = tag === 'Sin circulación';
+    detalle = `Mínimo ${num(c.caudal_min)} L/min`;
+  }
+  return filaLectura({nombre: NOMBRE[v], valor, unidad: l?.vigente ? UNIDAD[v] : '', tag, aviso, detalle});
+}
+
+function pintarAnalisis(e) {
+  const lecturas = e.lecturas, maximos = e.maximos_kit || {};
+  const instante = lecturas.amonio?.instante;
+  const resumen = $('resumenKit');
+  $('kitIntro').hidden = Boolean(instante);
+  if (!instante) {
+    resumen.textContent = '';
+    return;
+  }
+  const ultimoAnalisis = `Último análisis guardado · ${fecha(instante)}`;
+  if (!KIT.every(v => lecturas[v]?.vigente)) {
+    resumen.innerHTML = `<p class="note">${esc(ultimoAnalisis)} · Resultados vencidos</p>`;
+    return;
+  }
+  const sobreMaximo = KIT.some(v => lecturas[v].valor > maximos[v]);
+  const filas = KIT.map(v => {
+    const {valor} = lecturas[v], maximo = maximos[v];
+    return `<tr><th scope="row">${NOMBRE[v]}</th>
+      <td${valor > maximo ? ' class="fuera-limite"' : ''}>${num(valor, DECIMALES[v] ?? 1)}</td>
+      <td>${Number.isFinite(maximo) ? num(maximo, 0) : '—'}</td></tr>`;
+  }).join('');
+  const nh3 = lecturas.amoniaco_libre;
+  const detalleNh3 = nh3?.vigente ? `Amoníaco libre estimado en esta muestra · ${num(nh3.valor, 3)} mg/L` : nh3?.motivo;
+  resumen.innerHTML = `<div class="row">
+      <p class="note">${esc(ultimoAnalisis)}</p>
+      ${sobreMaximo ? '<span class="tag warn">Sobre el máximo</span>' : ''}
+    </div>
+    <table aria-label="Último análisis del agua en miligramos por litro">
+      <thead><tr><th scope="col">Parámetro</th><th scope="col">Resultado (mg/L)</th><th scope="col">Máximo (mg/L)</th></tr></thead>
+      <tbody>${filas}</tbody>
+    </table>
+    ${detalleNh3 ? `<p class="muted">${esc(detalleNh3)}</p>` : ''}`;
+}
+
+async function cargarEstado() {
+  if (consultandoEstado) return;
+  consultandoEstado = true;
+  const anterior = ultimo;
+  try {
+    const estado = await api('/api/estado');
+    if (ultimo === anterior) pintarEstado(estado);
+  } catch (e) {
+    // La solicitud ya informó el problema de conexión.
+  } finally {
+    consultandoEstado = false;
+  }
+}
+
+async function cargarHistorial() {
+  const v = $('variable').value, horas = $('horas').value;
+  const consulta = ++consultaHistorial;
+  try {
+    const d = await api(`/api/historial?variable=${v}&horas=${horas}`);
+    if (consulta !== consultaHistorial) return;
+    $('tituloGrafico').textContent = NOMBRE[v];
+    $('cuenta').textContent = `${d.registros.length} registros` + (d.registros.length > 30 ? ' · tabla: últimos 30' : '');
+    $('filas').innerHTML = d.registros.slice(0, 30).map(r =>
+      `<tr><td>${fecha(r.instante)}</td><td>${r.valida ? num(r.valor, DECIMALES[v] ?? 1) + UNIDAD[v] : '—'}</td><td>${r.valida ? 'Válida' : esc(r.motivo)}</td></tr>`
+    ).join('') || '<tr><td colspan="3">Sin registros en el período</td></tr>';
+    grafico(d.registros.filter(r => r.valida).reverse());
+    $('eventos').innerHTML = d.eventos.slice(0, 8).map(ev =>
+      `<div class="muted">${fecha(ev.instante)} · ${esc(evento(ev.detalle))}</div>`).join('') || '<div class="muted">Sin eventos</div>';
+  } catch (e) {}
+}
+
+// Los eventos se guardan con textos breves; aquí se escriben en lenguaje corriente.
+const ORIGEN = {orden: 'por orden del usuario', configuracion: 'al guardar los límites', 'configuración': 'al guardar los límites',
+                modo: 'al cambiar el modo', temporizador: 'en la lectura automática', 'aplicación': 'al pulsar Medir ahora',
+                simulador: 'por el simulador', inicio: 'al iniciar'};
+const ACCION = {'bomba encender': 'encender la bomba', 'bomba apagar': 'apagar la bomba',
+                'calefactor encender': 'encender el calefactor', 'calefactor apagar': 'apagar el calefactor'};
+function evento(t) {
+  let m = t.match(/^(bomba|calefactor) (encender|apagar): (.*)$/);
+  if (m) {
+    const accion = ACCION[`${m[1]} ${m[2]}`];
+    return m[3] === 'Orden aceptada' ? `Orden: ${accion}` : `Orden rechazada (${accion}): ${m[3]}`;
+  }
+  m = t.match(/^(.*) \(([^;()]+); aplicado en (\d+) ms\)$/);
+  if (m) return `${m[1]} (${ORIGEN[m[2]] || m[2]}, en ${m[3]} ms)`;
+  return t.replace(/^Inicio: /, 'Alerta: ').replace(/^Fin: /, 'Alerta resuelta: ')
+          .replace(/^Prueba del kit: /, 'Análisis del agua: ').replace(/^Límites y consignas aceptados$/, 'Límites guardados')
+          .replace(/^Lectura solicitada \(aplicación\)$/, 'Medición pedida con Medir ahora');
+}
+
+function grafico(p) {
+  const g = $('grafico');
+  if (p.length < 2) { g.innerHTML = '<text x="160" y="65" text-anchor="middle" font-size="12" fill="#697d74">Se necesitan dos lecturas válidas</text>'; return; }
+  const xs = p.map(r => new Date(r.instante).getTime()), ys = p.map(r => r.valor);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const X = t => 34 + (t - x0) / ((x1 - x0) || 1) * 276, Y = v => 100 - (v - y0) / ((y1 - y0) || 1) * 85;
+  g.innerHTML = `<path d="M34 10V105H310" fill="none" stroke="#dae5df"/>
+    <text x="0" y="${Y(y1) + 4}" font-size="10" fill="#697d74">${num(y1)}</text><text x="0" y="${Y(y0) + 4}" font-size="10" fill="#697d74">${num(y0)}</text>
+    <polyline points="${xs.map((x, i) => X(x) + ',' + Y(ys[i])).join(' ')}" fill="none" stroke="#228c7c" stroke-width="3"/>
+    <text x="34" y="124" font-size="10" fill="#697d74">${fecha(p[0].instante)}</text>
+    <text x="310" y="124" font-size="10" fill="#697d74" text-anchor="end">${fecha(p[p.length - 1].instante)}</text>`;
+}
+
+async function cargarAlertas() {
+  try {
+    const d = await api('/api/alertas');
+    $('activas').innerHTML = d.activas.map(a =>
+      `<div class="card alert"><div class="row"><h3>${esc(a.detalle)}</h3><span class="tag warn">Activa</span></div>
+       <p class="note">${esc(a.accion)}</p><div class="muted">Desde ${fecha(a.inicio)}</div></div>`).join('')
+      || '<div class="card"><h3>Sin alertas activas</h3><p class="note">Las lecturas están dentro de los límites.</p></div>';
+    $('resueltas').innerHTML = d.recientes.filter(a => !a.activa).slice(0, 6).map(a =>
+      `<div class="card"><div class="row"><h3>${esc(a.detalle)}</h3><span class="tag">Resuelta</span></div>
+       <div class="muted">${fecha(a.inicio)} → ${fecha(a.fin)}</div></div>`).join('')
+      || '<p class="note">Aún no hay alertas resueltas.</p>';
+  } catch (e) {}
+}
+
+function vista(id) {
+  const secciones = [...document.querySelectorAll('section')];   // sin id: el navegador no salta al ancla
+  if (!secciones.some(s => s.dataset.vista === id)) id = 'estado';
+  secciones.forEach(s => s.classList.toggle('activa', s.dataset.vista === id));
+  document.querySelectorAll('nav button').forEach(b => {
+    const activa = b.dataset.v === id;
+    b.classList.toggle('sel', activa);
+    if (activa) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  history.replaceState(null, '', '#' + id);
+  cargarEstado();
+  ({historial: cargarHistorial, alertas: cargarAlertas})[id]?.();
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => vista(b.dataset.v));
+$('variable').onchange = $('horas').onchange = cargarHistorial;
+
+$('medir').onclick = async () => {
+  $('medir').disabled = true;
+  $('msgEstado').className = 'message';
+  $('msgEstado').textContent = 'Midiendo…';
+  try {
+    const e = await api('/api/medir', 'POST');
+    pintarEstado(e);
+    $('msgEstado').className = 'message ok';
+    $('msgEstado').textContent = `Lecturas actualizadas a las ${hora(e.servidor)}.`;
+  } catch (e) { $('msgEstado').textContent = 'La Raspberry Pi no respondió a la solicitud.'; }
+  $('medir').disabled = false;
+};
+
+CAMPOS.forEach(k => $(k).oninput = () => editando = true);
+$('formLimites').onsubmit = async ev => {
+  ev.preventDefault();
+  const datos = Object.fromEntries(CAMPOS.map(k => {
+    const valor = $(k).value;
+    return [k, valor === '' ? null : Number(valor)];
+  }));
+  try {
+    const r = await api('/api/configuracion', 'PUT', datos);
+    $('msgLimites').className = 'message' + (r.aceptada ? ' ok' : '');
+    $('msgLimites').textContent = r.aceptada ? 'Límites guardados.' : 'No se guardó: ' + r.motivo;
+    editando = !r.aceptada;
+    if (r.estado) pintarEstado(r.estado);
+  } catch (e) { $('msgLimites').textContent = 'Sin conexión: no se guardó.'; }
+};
+
+$('formKit').onsubmit = async ev => {
+  ev.preventDefault();
+  const boton = $('guardarKit'), mensaje = $('msgKit');
+  if (boton.disabled) return;
+  const datos = Object.fromEntries(KIT.map(v => [v, Number($('kit_' + v).value)]));
+  if ($('kit_temp').value !== '') datos.temperatura_agua = Number($('kit_temp').value);
+  boton.disabled = true;
+  mensaje.className = 'message';
+  mensaje.textContent = 'Guardando resultados…';
+  try {
+    const r = await api('/api/calidad', 'POST', datos);
+    if (!r.aceptada) {
+      mensaje.textContent = r.motivo;
+      return;
+    }
+    pintarEstado(r.estado);
+    if (r.estado.falla_registro) {
+      mensaje.textContent = 'La Raspberry Pi recibió los resultados, pero no pudo guardarlos. Revise el aviso en Estado.';
+      return;
+    }
+    const x = r.resultado;
+    mensaje.className = 'message ok';
+    mensaje.textContent = x.amoniaco_libre != null
+      ? `Resultados guardados. Amoníaco libre estimado ${num(x.amoniaco_libre, 3)} mg/L (${num(x.fraccion_toxica * 100, 2)} % del amonio total, a pH ${num(x.ph)} y ${num(x.temperatura)} °C).`
+      : 'Resultados guardados.';
+  } catch (e) {
+    mensaje.textContent = 'Se perdió la conexión al guardar. Revise el último análisis antes de intentar de nuevo.';
+  } finally {
+    boton.disabled = false;
+  }
+};
+
+async function orden(ruta, datos) {
+  const m = $('msgControl');
+  clearTimeout(avisoControl);
+  try {
+    const r = await api(ruta, 'POST', datos);
+    m.className = 'message' + (r.aceptada ? ' ok' : '');
+    m.textContent = r.aceptada ? (r.motivo || 'Modo cambiado.') : 'Orden rechazada: ' + r.motivo;
+    if (r.aceptada) avisoControl = setTimeout(() => m.textContent = '', 3000);   // la confirmación se borra sola
+    if (r.estado) pintarEstado(r.estado);
+  } catch (e) { m.className = 'message'; m.textContent = 'Sin conexión: la orden no llegó al servidor.'; }
+}
+$('bombaOn').onclick = () => orden('/api/orden', {salida: 'bomba', encender: true});
+$('bombaOff').onclick = () => orden('/api/orden', {salida: 'bomba', encender: false});
+$('calOn').onclick = () => orden('/api/orden', {salida: 'calefactor', encender: true});
+$('calOff').onclick = () => orden('/api/orden', {salida: 'calefactor', encender: false});
+$('modo').onchange = () => orden('/api/modo', {automatico: $('modo').value === 'automatico'});
+
+function refrescarPantalla() {
+  if (document.hidden) return;
+  cargarEstado();
+  if (document.querySelector('[data-vista="alertas"].activa')) cargarAlertas();
+}
+
+setInterval(refrescarPantalla, 30_000);
+document.addEventListener('visibilitychange', refrescarPantalla);
+vista(location.hash.slice(1) || 'estado');
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "puerto_ultrasonico": 8,
+  "puerto_dht": 3,
+  "tipo_dht": 0,
+  "sensor_temperatura": "dht11",
+  "puerto_ph": 1,
+  "ph_v7": 1.3034,
+  "ph_v4": 1.8034,
+  "ph_ref7": 7.0,
+  "ph_ref4": 4.0,
+  "puerto_luz": 0,
+  "puerto_caudal": null,
+  "pulsos_hz_por_lmin": 7.5,
+  "puerto_rele_bomba": 2,
+  "puerto_led_calefactor": 4,
+  "periodo_s": 900,
+  "base_datos": "ecoacuario.db",
+  "puerto_web": 5000
+}
